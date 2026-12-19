@@ -1,0 +1,65 @@
+spring:
+  application:
+    name: task-manager
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://127.0.0.1:3306/taskmanager?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${MYSQL_APP_USER:app_runtime}
+    password: ${MYSQL_APP_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+    url: ${FLYWAY_URL:${SPRING_DATASOURCE_URL:jdbc:mysql://127.0.0.1:3306/taskmanager?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}}
+    user: ${MYSQL_MIGRATOR_USER:app_migrator}
+    password: ${MYSQL_MIGRATOR_PASSWORD}
+    locations: classpath:db/migration
+    baseline-on-migrate: ${FLYWAY_BASELINE_ON_MIGRATE:false}
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        secure: ${COOKIE_SECURE:true}
+        same-site: strict
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: ${JWT_ISSUER:task-manager}
+    access-ttl: ${JWT_ACCESS_TTL:PT15M}
+    refresh-ttl: ${JWT_REFRESH_TTL:P7D}
+  cookies:
+    secure: ${COOKIE_SECURE:true}
+    same-site: ${COOKIE_SAME_SITE:Strict}
+    access-cookie-name: ${ACCESS_COOKIE_NAME:TM_ACCESS}
+    refresh-cookie-name: ${REFRESH_COOKIE_NAME:TM_REFRESH}
+  rate-limit:
+    login-max-attempts: ${LOGIN_RATE_LIMIT_MAX_ATTEMPTS:10}
+    login-window: ${LOGIN_RATE_LIMIT_WINDOW:PT1M}
+  account-lockout:
+    max-failed-attempts: ${ACCOUNT_LOCKOUT_MAX_ATTEMPTS:5}
+    duration: ${ACCOUNT_LOCKOUT_DURATION:PT15M}
